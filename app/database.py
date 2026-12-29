@@ -1,6 +1,8 @@
 import os
-from sqlalchemy import create_engine,text
-from dotenv import load_dotenv #dotenv reads env variables from .env file and loads them into the environment variables
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
+#dotenv reads env variables from .env file and loads them into the environment variables
+from dotenv import load_dotenv 
 
 load_dotenv()
 
@@ -17,6 +19,17 @@ DATABASE_URL = (
 
 engine = create_engine(DATABASE_URL)
 
-with engine.connect() as connection:
-    result = connection.execute(text("SELECT 1"))
-    print(result.fetchone())  # This should print (1,) if the connection is successful
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+Base = declarative_base()
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
